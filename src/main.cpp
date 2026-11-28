@@ -31,7 +31,10 @@ using namespace astx;
 std::string words (const TempoEstimate& found)
 {
     char text[64];
-    std::snprintf (text, sizeof (text), "%.2f bpm, %.2f", found.bpm, (double) found.confidence);
+    if (found.alternative > 0.0)
+        std::snprintf (text, sizeof (text), "%.2f bpm, %.2f, or %.2f", found.bpm, (double) found.confidence, found.alternative);
+    else
+        std::snprintf (text, sizeof (text), "%.2f bpm, %.2f", found.bpm, (double) found.confidence);
     return found.heard() ? text : "nothing";
 }
 

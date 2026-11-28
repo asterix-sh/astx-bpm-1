@@ -27,6 +27,11 @@ constexpr int fullListens = 6;
 // Music is made at whole tempos far more often than not: an answer this near a whole number is shown as it. One
 // further off is left alone, since a sample that was stretched really is at 148.3.
 constexpr double wholeWithin = 0.15;
+
+// Twice a tempo is this many scores on. Twice or half the tempo shown is offered as well when its average score is
+// within this much of the shown one's: often enough, it is how the music is counted after all.
+constexpr int octave = 110;
+constexpr double alternativeWithin = 0.75;
 }
 
 TempoFinder::TempoFinder (const void* weights, size_t bytes) : network (weights, bytes) {}
@@ -142,7 +147,30 @@ void TempoFinder::listen()
     }
 
     const auto confidence = near / all * std::min (1.0, (double) listens / fullListens);
-    current = { .bpm = bpm, .confidence = (Confidence) std::max (confidence, 0.001) };
+
+    // The closer of twice and half the tempo, if either scores nearly as high.
+    auto alternative = 0.0, closest = alternativeWithin;
+
+    for (const auto [shift, ratio] : { std::pair { octave, 2.0 }, std::pair { -octave, 0.5 } })
+    {
+        const auto from = shown + shift - sameTempo, to = shown + shift + sameTempo + 1;
+
+        if (from < 0 || to > PulseNetwork::tempos)
+            continue;
+
+        const auto behind = (sum[(size_t) shown] - *std::max_element (sum.begin() + from, sum.begin() + to)) / weight;
+
+        if (behind <= closest)
+        {
+            closest = behind;
+            alternative = bpm * ratio;
+        }
+    }
+
+    if (alternative > 0.0 && std::abs (alternative - std::round (alternative)) <= wholeWithin)
+        alternative = std::round (alternative);
+
+    current = { .bpm = bpm, .confidence = (Confidence) std::max (confidence, 0.001), .alternative = alternative };
     why = State::found;
 }
 }

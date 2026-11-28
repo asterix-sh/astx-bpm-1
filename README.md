@@ -37,7 +37,8 @@ build/astx_bpm --tempo song.mp3
 ```
 
 `--check` holds the build's arithmetic to PyTorch's on a made-up input (they agree to about 0.00006).
-`--tempo` prints the tempo every five seconds as the file plays, with how sure it is from 0 to 1:
+`--tempo` prints the tempo every five seconds as the file plays, with how sure it is from 0 to 1, and a second
+answer when twice or half the tempo is nearly as likely (see "Half or double"):
 
 ```
 song.mp3
@@ -93,6 +94,11 @@ write down. There is no rule for it here: the tempo given is the one the network
 the people who labelled its training music would have written. An earlier version doubled slow answers when twice
 the tempo scored nearly as high, for finished trap and drill at 150 heard at 75; trained on more music, the
 network gets those right by itself, and the rule then only over-doubled (see below).
+
+What it does instead is offer a second answer. When twice or half the tempo scores nearly as high (within 0.75 in
+mean log chance), `estimate().alternative` holds it, and `--tempo` prints it as "or 150". On the 3,267 test files
+a second answer is offered about one time in ten; when the tempo given is wrong, the second answer is the right
+one three times in ten (139 of 474). Shown to people as "75, or 150", that turns a wrong answer into a choice.
 
 **How sure.** The confidence is the share of chance within about 2% of the answer, ramped up over the first six
 seconds of answers. Measured on an earlier run of the same recipe over 1,753 test files: answers given under 0.3
