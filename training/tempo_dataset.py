@@ -39,6 +39,15 @@ The sets, and the parts they fall in (`train:<kind>` is trained on, `held` choos
     ballroom        the ISMIR 2004 Ballroom set: thirty seconds each of ten ballroom dances. Half train:ballroom,
                     half test:ballroom: quickstep, jive and waltz are counted in ways nothing else here teaches,
                     and the models ours is set beside were trained on ballroom music too.
+    extended-ballroom  the Extended Ballroom set's 4,180 previews of thirteen dances (from a copy of the audio checked
+                    against the set's own MD5s, at FOLDER/alltempo/repo/extended_ballroom), less every one whose
+                    Chromaprint fingerprint shares words with a recording in the Ballroom set
+                    (FOLDER/extended-ballroom/overlap.tsv), so that Ballroom's test half stays unheard. 90%
+                    train:xballroom, 10% held.
+    acm-mirum       ACM Mirum: pop, rock and more, with Percival and Tzanetakis's tempos. 70% train:mirum, 10%
+                    held, 20% test:mirum.
+    hainsworth      Hainsworth's 222 recordings of many genres, classical and jazz among them, with his tempos:
+                    all test:hainsworth, never trained on.
     groove          the Groove MIDI Dataset's audio: drummers playing to a metronome, the tempo exact. Takes in 4/4
                     of at least eight seconds, by drummer and session: 90% train:drums, 10% held.
     midi-tempo      MIDI songs with one steady tempo, played through soundfonts (training/midi_tempo_songs.py's
@@ -139,6 +148,32 @@ def ballroom(folder):
             yield "ballroom", path, float(label.read_text().split()[0]), "test:ballroom" if share(path.stem) < 0.5 else "train:ballroom"
 
 
+def extended_ballroom(folder):
+    import xml.etree.ElementTree as ET
+    root = folder / "alltempo/repo/extended_ballroom/ballroom_extended_2016"
+    shared = {line.split("\t")[0] for line in (folder / "extended-ballroom/overlap.tsv").read_text().splitlines()}
+    for genre in ET.parse(root / "extendedballroom_v1.1.xml").getroot():
+        for song in genre:
+            name = song.get("id")
+            if name not in shared and float(song.get("bpm", 0)) > 0:
+                yield "extended-ballroom", root / genre.tag / f"{name}.mp3", float(song.get("bpm")), "held" if share(name) < 0.1 else "train:xballroom"
+
+
+def acm_mirum(folder):
+    labels = folder / "tempo_eval/annotations/references/acm_mirum/percival2014/acm_mirum_tempos.mf"
+    for line in labels.read_text().splitlines():
+        file, bpm = line.split("\t")
+        name = pathlib.Path(file).stem
+        at = share(name)
+        yield "acm-mirum", folder / f"alltempo/repo/acm_mirum/acm-mirum/Audio/{name}.mp3", float(bpm), "test:mirum" if at < 0.2 else "held" if at < 0.3 else "train:mirum"
+
+
+def hainsworth(folder):
+    for path in sorted((folder / "tempo_eval/annotations/references/hainsworth/jams").glob("*.jams")):
+        bpm = json.loads(path.read_text())["annotations"][0]["data"][0]["value"]
+        yield "hainsworth", folder / f"alltempo/repo/hainsworth/hainsworth/hainsworth_{path.stem}.wav", float(bpm), "test:hainsworth"
+
+
 def groove(folder):
     for line in (folder / "groove/groove/info.csv").read_text().splitlines()[1:]:
         fields = line.split(",")
@@ -214,8 +249,9 @@ def main():
 
     folder, out = pathlib.Path(options.folder).expanduser().resolve(), pathlib.Path(options.out).expanduser().resolve()
     marks = {"midi": "lakh/tempos.tsv", "looperman": "looperman/metadata.jsonl", "loops": "fsl10k/audio/wav",
-             "ballroom": "ballroom/BallroomData", "groove": "groove/groove/info.csv"}
-    songs = [song for source in (mtg, giantsteps, gtzan, loops, looperman, ballroom, groove, midi) if (folder / marks.get(source.__name__, "")).exists()
+             "ballroom": "ballroom/BallroomData", "groove": "groove/groove/info.csv", "extended_ballroom": "extended-ballroom/overlap.tsv",
+             "acm_mirum": "alltempo/repo/acm_mirum", "hainsworth": "alltempo/repo/hainsworth"}
+    songs = [song for source in (mtg, giantsteps, gtzan, loops, looperman, ballroom, extended_ballroom, acm_mirum, hainsworth, groove, midi) if (folder / marks.get(source.__name__, "")).exists()
              for song in source(folder)]
     songs += [song for name in NAMED if (folder / name / "answers.tsv").exists() for song in named(folder, name)]
     songs = [song for song in songs if song[1].exists()]

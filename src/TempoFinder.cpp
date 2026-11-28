@@ -27,16 +27,6 @@ constexpr int fullListens = 6;
 // Music is made at whole tempos far more often than not: an answer this near a whole number is shown as it. One
 // further off is left alone, since a sample that was stretched really is at 148.3.
 constexpr double wholeWithin = 0.15;
-
-// A tempo under 76 is shown doubled when the network scores twice the tempo nearly as high: within `doubleWithin`
-// of the slow one's average score to start with, and until it falls `halveBeyond` behind, so that it does not
-// flick between the two. Finished trap and drill at 150 is often heard at 75 with 150 close behind; a slow song
-// from older music is heard slow with nothing close. Doubling every slow answer got finished modern songs right and
-// cost ten points in a hundred on GTZAN; this keeps most of both (the README has the figures).
-constexpr double slowestShown = 76.0, doubleWithin = 2.0, halveBeyond = 3.0;
-
-// Twice a tempo is this many scores on, give or take `sameTempo`.
-constexpr int octave = 110;
 }
 
 TempoFinder::TempoFinder (const void* weights, size_t bytes) : network (weights, bytes) {}
@@ -59,7 +49,6 @@ void TempoFinder::reset()
     weight = 0.0;
     frames = sinceListened = loudFrames = listens = 0;
     shown = -1;
-    doubled = false;
     current = {};
     why = ! network.ready() ? State::noNetwork : hostRate < lowestRate ? State::rateTooLow : State::listening;
 }
@@ -137,20 +126,6 @@ void TempoFinder::listen()
     }
 
     auto bpm = network.refine (PulseNetwork::tempoOf (place));
-
-    if (bpm < slowestShown && shown + octave + sameTempo < PulseNetwork::tempos)
-    {
-        const auto twice = std::max_element (sum.begin() + shown + octave - sameTempo, sum.begin() + shown + octave + sameTempo + 1);
-        const auto behind = (sum[(size_t) shown] - *twice) / weight;
-        doubled = behind <= (doubled ? halveBeyond : doubleWithin);
-    }
-    else
-    {
-        doubled = false;
-    }
-
-    if (doubled)
-        bpm *= 2.0;
 
     if (std::abs (bpm - std::round (bpm)) <= wholeWithin)
         bpm = std::round (bpm);

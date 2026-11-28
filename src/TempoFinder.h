@@ -16,7 +16,6 @@ namespace astx
 // The audio goes to 11,025 Hz and into the network's features, about 43 frames a second. Once a second, from four
 // seconds in, the network scores every tempo for the last twelve seconds; the scores are averaged over about the
 // last twenty seconds, and the tempo with the highest average is made exact against everything still remembered.
-// One under 76 is shown doubled when twice the tempo scores nearly as high.
 class TempoFinder
 {
 public:
@@ -70,7 +69,6 @@ private:
 
     // The score the shown tempo belongs to, or -1 before there is one.
     int shown = -1;
-    bool doubled = false;
     TempoEstimate current;
     State why = State::listening;
 };

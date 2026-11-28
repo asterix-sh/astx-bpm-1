@@ -5,10 +5,11 @@ hears audio a block at a time, gives a first answer four seconds in, and settles
 It has 97,057 weights (0.4 MB), needs no GPU and no libraries, and gets through a four-minute song in about two
 seconds on one CPU core.
 
-On 2,769 test files it never trained on, set beside seven other tempo finders given the same audio, it is right
-(within 4% of the labelled tempo) on **84.9%**, against 80.0% for the next best. It is clearly ahead on dance
-music, on mixed genres and above all on producers' loops, and clearly behind on ballroom dance music. The full
-table, and what it does and does not show, is under [Results](#results).
+On 3,267 test files it never trained on, set beside seven other tempo finders given the same audio, it is right
+(within 4% of the labelled tempo) on **85.5%**, against 80.0% for the next best. It is clearly ahead on dance
+music, pop and rock, mixed genres and above all producers' loops, and behind on ballroom dance music and on
+older acoustic music (classical, jazz). The full table, and what it does and does not show, is under
+[Results](#results).
 
 Its sibling for key and scale is ASTX-KS-1.
 
@@ -88,10 +89,10 @@ within 0.15 of a whole number is given as that number, since music is made at wh
 not; one further off is left alone, since a sample that was stretched really is at 148.3.
 
 **Half or double.** Most of what any tempo finder gets wrong is a tempo heard at half or twice what people would
-write down. This one doubles an answer under 76 bpm only when the network scores twice the tempo nearly as high
-(within 2 in mean log chance, and until it falls 3 behind). Finished trap and drill at 150 is often heard at 75
-with 150 close behind; a slow song from older music is heard slow with nothing close. The cost of this rule is in
-the results below.
+write down. There is no rule for it here: the tempo given is the one the network scores highest, which is what
+the people who labelled its training music would have written. An earlier version doubled slow answers when twice
+the tempo scored nearly as high, for finished trap and drill at 150 heard at 75; trained on more music, the
+network gets those right by itself, and the rule then only over-doubled (see below).
 
 **How sure.** The confidence is the share of chance within about 2% of the answer, ramped up over the first six
 seconds of answers. Measured on an earlier run of the same recipe over 1,753 test files: answers given under 0.3
@@ -129,6 +130,9 @@ what use will.
 | Type beats (finished instrumentals) | 61 | 5 | 14 | the title |
 | The author's own finished songs | | | 51 | the author |
 | Ballroom (ISMIR 2004) | 376 | | 322 | the ISMIR 2004 annotations |
+| Extended Ballroom (thirteen dances), less every track that is a Ballroom recording | 3,372 | 394 | | Marchand and Peeters 2016 (v1.1) |
+| ACM Mirum (pop, rock and more) | 968 | 164 | 278 | Percival and Tzanetakis 2014 |
+| Hainsworth (rock, jazz, classical, folk and more) | | | 222 | Hainsworth 2004 |
 | Groove MIDI Dataset audio (real drummers to a click, 4/4) | 1,016 | 3 | | the dataset |
 | Lakh MIDI songs, rendered with soundfonts | 14,503 | | 466 | the MIDI file |
 
@@ -142,33 +146,43 @@ rendered: one tempo from first note to last; counted in quarter notes; drums; at
 long; and at least 85% of notes starting on a sixteenth or a triplet eighth of the file's own grid. The last rule
 throws out performances recorded into a sequencer left at its default tempo.
 
-Share of training examples from each pool in the released weights: dance previews 17%, GTZAN 13%, Freesound loops
-22%, producers' loops 18%, type beats 4%, Looperman 10%, MIDI 10%, drums 4%, Ballroom 2%.
+Extended Ballroom's own download script fetches its audio from a site that no longer serves it. The audio used
+here is a copy kept on GitHub (Pliploop/AllTempo), with ACM Mirum's and Hainsworth's; every one of Extended
+Ballroom's 4,180 files matches the MD5 in the set's own metadata. Extended Ballroom holds recordings that are also
+in Ballroom, under other names: `training/ballroom_overlap.py` compares Chromaprint fingerprints and leaves out
+the 414 tracks that share any real part of their fingerprint with a Ballroom recording, so that Ballroom's test
+half is music the model has not heard.
+
+Share of training examples from each pool in the released weights: dance previews 15%, GTZAN 11%, Freesound loops
+19%, producers' loops 16%, type beats 4%, Looperman 9%, MIDI 8%, drums 3%, Ballroom 2%, Extended Ballroom 6%, ACM
+Mirum 7%.
 
 ## Results
 
-Every model was given the same audio: the test files prepared as above, at most 700 a set, 2,769 in all. A model
+Every model was given the same audio: the test files prepared as above, at most 700 a set, 3,267 in all. A model
 is right when its tempo is within 4% of the label. ASTX-BPM-1 is run through the C++ in this repository, heard
 from the start of the file, and the answer at the end is scored.
 
 | Test (files) | ASTX-BPM-1 | TempoCNN deepsquare | TempoCNN deeptemp | Beat This | Essentia multifeature | madmom | Essentia Percival | librosa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GiantSteps tempo (661) | **91.5%** | 87.1% | 88.4% | 83.5% | 59.9% | 65.1% | 50.8% | 40.8% |
-| GTZAN, test fifth (198) | **73.2%** | 68.7% | 64.6% | 65.7% | 66.7% | 71.7% | 69.7% | 56.6% |
-| Freesound loops (700) | **78.3%** | 70.1% | 72.1% | 51.6% | 62.0% | 54.6% | 65.7% | 51.1% |
-| Ballroom, test half (322) | 79.2% | 90.7% | 88.8% | **95.3%** | 67.4% | 83.2% | 62.4% | 52.5% |
-| MIDI songs (466) | 86.1% | 85.8% | 85.8% | **86.5%** | 80.5% | 80.9% | 80.0% | 76.0% |
-| Producers' loops A (98) | **82.7%** | 63.3% | 59.2% | 44.9% | 64.3% | 25.5% | 42.9% | 69.4% |
-| Producers' loops B (180) | **97.2%** | 78.3% | 71.1% | 63.9% | 73.3% | 34.4% | 19.4% | 68.9% |
-| Producers' loops C (10) | **100%** | 60.0% | 60.0% | 60.0% | 80.0% | 20.0% | 50.0% | 70.0% |
-| Loops by an unseen maker (69) | **98.6%** | 82.6% | 79.7% | 66.7% | 89.9% | 37.7% | 27.5% | 78.3% |
+| GiantSteps tempo (661) | **90.9%** | 87.1% | 88.4% | 83.5% | 59.9% | 65.1% | 50.8% | 40.8% |
+| GTZAN, test fifth (198) | **71.2%** | 68.7% | 64.6% | 65.7% | 66.7% | **71.7%** | 69.7% | 56.6% |
+| Freesound loops (700) | **76.9%** | 70.1% | 72.1% | 51.6% | 62.0% | 54.6% | 65.7% | 51.1% |
+| Ballroom, test half (322) | 88.2% | 90.7% | 88.8% | **95.3%** | 67.4% | 83.2% | 62.4% | 52.5% |
+| ACM Mirum, test fifth (276) | **88.0%** | 81.5% | 77.2% | 84.4% | 65.2% | 81.5% | 68.8% | 55.1% |
+| Hainsworth, never trained on (222) | 77.5% | 78.8% | 72.1% | **83.8%** | 74.3% | 80.6% | 68.9% | 69.4% |
+| MIDI songs (466) | **89.5%** | 85.8% | 85.8% | 86.5% | 80.5% | 80.9% | 80.0% | 76.0% |
+| Producers' loops A (98) | **83.7%** | 63.3% | 59.2% | 44.9% | 64.3% | 25.5% | 42.9% | 69.4% |
+| Producers' loops B (180) | **96.7%** | 78.3% | 71.1% | 63.9% | 73.3% | 34.4% | 19.4% | 68.9% |
+| Producers' loops C (10) | **90.0%** | 60.0% | 60.0% | 60.0% | 80.0% | 20.0% | 50.0% | 70.0% |
+| Loops by an unseen maker (69) | **100%** | 82.6% | 79.7% | 66.7% | 89.9% | 37.7% | 27.5% | 78.3% |
 | Type beats (14) | **100%** | 35.7% | 71.4% | 35.7% | 50.0% | 7.1% | 14.3% | 42.9% |
 | The author's songs (51) | 96.1% | 96.1% | 96.1% | 92.2% | **98.0%** | 78.4% | 94.1% | 94.1% |
-| **All (2,769)** | **84.9%** | 80.0% | 79.8% | 72.8% | 67.8% | 63.4% | 59.9% | 56.7% |
+| **All (3,267)** | **85.5%** | 80.0% | 79.0% | 74.5% | 68.0% | 66.1% | 61.3% | 57.4% |
 
-Counting twice, three times, a half and a third of the label as right too: ASTX-BPM-1 94.4%, TempoCNN deepsquare
-91.9%, madmom 91.3%, TempoCNN deeptemp 90.9%, Essentia multifeature 87.6%, Beat This 86.8%, Essentia Percival
-86.3%, librosa 68.7%.
+Counting twice, three times, a half and a third of the label as right too: ASTX-BPM-1 94.3%, TempoCNN deepsquare
+91.8%, madmom 91.7%, TempoCNN deeptemp 90.7%, Essentia multifeature 88.1%, Beat This 87.9%, Essentia Percival
+86.6%, librosa 70.7%.
 
 How the others were run:
 
@@ -184,23 +198,23 @@ How the others were run:
 
 - **It is one benchmark, built by the people who built the model.** The sets lean towards the music the model was
   made for: dance music and producers' loops. A benchmark of ballroom, jazz and classical would put it lower.
-- **Ballroom is a real weakness.** Quickstep is counted at about 200 bpm and jive at about 170, which this model
-  mostly hears at half. The models ahead of it there were trained on ballroom music. Before training on half of
-  the set it scored about 67% on it.
-- **Trained on none of the test files, but on files of the same kinds**: 70% of GTZAN, half of Ballroom, and
-  other loops by the same makers as producers' sets A, B and C. The unseen maker's loops, the author's songs and
-  GiantSteps tempo are a maker, a catalogue and a set it never trained on at all.
+- **Older acoustic music and ballroom are where it trails.** On Hainsworth (rock, jazz, classical, folk), never
+  trained on, Beat This, madmom and TempoCNN deepsquare all do better. On Ballroom it went from 67% before any
+  ballroom training to 79% with half of Ballroom and 88% with Extended Ballroom too, still behind Beat This's 95%.
+- **Trained on none of the test files, but on files of the same kinds**: 70% of GTZAN and ACM Mirum, half of
+  Ballroom with Extended Ballroom, and other loops by the same makers as producers' sets A, B and C. Hainsworth,
+  the unseen maker's loops, the author's songs and GiantSteps tempo were never trained on at all.
 - **The others may have trained on some of these files.** Beat This was trained on Ballroom among other sets, and
   TempoCNN on Extended Ballroom (which shares recordings with Ballroom), the GiantSteps-MTG set and Lakh MIDI.
   None of this was checked file by file.
 - **GTZAN and Ballroom here are parts of those sets**, not the whole sets that papers report on. A score on all of
   either needs a run trained without it. That has not been done, and nothing here should be set beside published
   figures for those sets.
-- **The doubling rule costs GTZAN.** GTZAN is 73.2% with it and about 81% without (each file scored whole). It is
-  there for finished modern songs: without it the author's songs score 92 to 94%. On held-back files the rule
-  does not help at all, so its worth rests on those 51 songs, and its margin was chosen looking at them.
-- **Two choices were made looking at test scores**: that margin, and how much Ballroom to train on (a larger share
-  gave Ballroom 88.5% and GTZAN 74%). Both figures are a little flattered by that.
+- **More ballroom costs GTZAN.** Ballroom counts quickstep and jive fast where GTZAN's swing, blues and country are
+  counted slow, and Extended Ballroom pulls the network's answers on GTZAN faster: 74.2% live before it, 71.2%
+  after. Giving GTZAN a larger share of training did not bring it back.
+- **Choices were made looking at test scores**: how much ballroom to train on, and dropping the doubling rule.
+  The figures they touch (GTZAN, Ballroom, the author's songs) are a little flattered by that.
 - **madmom and Beat This find beats.** They were not made to choose between a tempo and its half, and counted
   with multiples they are near the top.
 - **Small sets are noisy.** One file is 7 points on the type beats and 2 on the author's songs. Two training runs
@@ -215,12 +229,14 @@ How the others were run:
 | Reading the echoes four times finer when fine-tuning | 15 s of a 120 bpm drum pattern | 120.18 | 120.00 |
 | Doubling a slow answer only when double is close, against always | the author's songs / GTZAN | 98 / 72% | 98 / 78% |
 | Half of Ballroom at 2% of examples | Ballroom's other half / GTZAN | 67 / 82% | 79 / 81% |
+| Extended Ballroom (3,372) and ACM Mirum (968) added | live: Ballroom / ACM Mirum / Hainsworth / GTZAN / all 3,267 | 79.2 / 78.6 / 76.1 / 74.2 / 83.8% | 88.2 / 88.0 / 77.5 / 71.2 / 85.5% |
+| The doubling rule removed, with the weights above | live: GTZAN / the author's songs / all 3,267 | 66.2 / 96.1 / 84.3% | 71.2 / 96.1 / 85.5% |
 | 4,230 then 14,503 MIDI songs with exact tempos | GiantSteps / GTZAN / loops | 91.2 / 81.3 / 80.9% | 91.8 / 81.8 / 81.7% |
 | 1,016 real drum recordings | the same | 91.8 / 81.8 / 81.7% | 91.1 / 80.3 / 81.6% |
 
 The last two rows are inside the difference between one run and the next: more music of a kind the model has
 already heard changes nothing. What moved it was teaching it something it had not met (a window that is partly
-empty, a dance it had never heard) and reading its own answer more carefully.
+empty, dances and pop it had never heard) and reading its own answer more carefully.
 
 Also tried and dropped: labelling 106,000 Free Music Archive tracks by agreement between this model, both
 TempoCNNs and Beat This. Tried first on the test files, a tempo that three of the four agree on is right 89.7% of
@@ -240,14 +256,15 @@ times in 120. So those labels would have taught it nothing.
 
 `training/tempo_dataset.py` lists the files with their tempos and parts, makes the features and packs them; its
 header says how each dataset is laid out under one folder. `training/midi_tempo_songs.py` picks and renders the
-MIDI songs (it needs `mido`, `fluidsynth` and General MIDI soundfonts). Then:
+MIDI songs (it needs `mido`, `fluidsynth` and General MIDI soundfonts), and `training/ballroom_overlap.py` (it
+needs Chromaprint's `fpcalc`) the Extended Ballroom tracks to leave out. Then:
 
 ```bash
 python training/tempo_dataset.py DATASETS build/astx_bpm FEATURES tempo_songs
 ```
 
 ```bash
-python training/train_tempo_network.py --songs FEATURES/tempo_songs.tsv --out RUN --mix train:edm=0.17,train:gtzan=0.13,train:loops=0.22,train:producer=0.18,train:beats=0.04,train:looperman=0.1,train:midi=0.1,train:drums=0.04,train:ballroom=0.02
+python training/train_tempo_network.py --songs FEATURES/tempo_songs.tsv --out RUN --mix train:edm=0.15,train:gtzan=0.11,train:loops=0.19,train:producer=0.16,train:beats=0.04,train:looperman=0.09,train:midi=0.08,train:drums=0.03,train:ballroom=0.02,train:xballroom=0.06,train:mirum=0.07
 ```
 
 The run writes `tempo_network.bin` and `TempoReference.h`: copy them to `weights/` and `src/`, rebuild, and
@@ -263,16 +280,21 @@ rebuilt exactly from public data. Everything else can be fetched from its source
   Electronic Dance Music", ISMIR 2018 (the corrected GiantSteps tempos).
 - Knees et al., "Two Data Sets for Tempo Estimation and Key Detection in Electronic Dance Music", ISMIR 2015.
 - Tzanetakis and Cook 2002 (GTZAN); Percival and Tzanetakis 2014 (its tempos).
-- Gouyon et al. 2006 (the ISMIR 2004 Ballroom set).
+- Gouyon et al. 2006 (the ISMIR 2004 Ballroom set). Marchand and Peeters, "The Extended Ballroom Dataset", ISMIR
+  2016 late-breaking session.
+- Peeters and Flocon-Cholet, "Perceptual Tempo Estimation using GMM-Regression", ACM MIRUM 2012 (ACM Mirum), with
+  Percival and Tzanetakis 2014's tempos. Hainsworth, "Techniques for the Automated Analysis of Musical Audio", PhD
+  thesis, Cambridge 2004.
 - Ramires et al., "The Freesound Loop Dataset and Annotation Tool", ISMIR 2020.
 - Gillick et al., "Learning to Groove with Inverse Sequence Transformations", ICML 2019 (Groove MIDI Dataset).
 - Raffel, "Learning-Based Methods for Comparing Sequences", 2016 (Lakh MIDI).
 - Foscarin, Schlüter and Widmer, "Beat This!", ISMIR 2024. Böck et al., "madmom", 2016. Bogdanov et al.,
   "Essentia", 2013. McFee et al., "librosa", 2015.
-- Tempo annotations were read from github.com/tempoeval/tempo_eval.
+- Tempo annotations were read from github.com/tempoeval/tempo_eval; the audio of Extended Ballroom, ACM Mirum and
+  Hainsworth from github.com/Pliploop/AllTempo.
 
 ## Licence and data
 
 No licence has been chosen yet: until one is, all rights are reserved. Before this is made public, decide whether
-weights trained on copyrighted previews (GiantSteps), GTZAN, Ballroom and loops fetched from looperman.com may be
-released as they are, or whether a second set trained only on freely licensed sources should stand beside them.
+weights trained on copyrighted previews (GiantSteps, Extended Ballroom, ACM Mirum), GTZAN, Ballroom and loops
+fetched from looperman.com may be released as they are, or whether a second set trained only on freely licensed sources should stand beside them.
