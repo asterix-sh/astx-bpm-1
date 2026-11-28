@@ -11,7 +11,8 @@ music, pop and rock and above all producers' loops, level with the best on GTZAN
 ballroom dance music and on older acoustic music (classical, jazz). The full table, and what it does and does not show, is under
 [Results](#results).
 
-Its sibling for key and scale is ASTX-KS-1.
+This is version 1, frozen on 2026-11-28: the weights here will not change under this name. Its sibling for key and
+scale is ASTX-KS-1.
 
 ## Contents
 
@@ -248,6 +249,12 @@ Also tried and dropped: labelling 106,000 Free Music Archive tracks by agreement
 TempoCNNs and Beat This. Tried first on the test files, a tempo that three of the four agree on is right 89.7% of
 the time, no better than this model's own sure answers, and where the other three outvote it they are right 56
 times in 120. So those labels would have taught it nothing.
+
+The last checks before version 1 were about choosing, not training. The same recipe from five seeds moves the
+3,267-file score by about 0.3 points, so the released weights are not a lucky draw. And choosing among the runs
+by their average over seven kinds of music (so that no one kind, such as dance music, outweighs the rest) in
+place of by all files together picks a run 0.3 points ahead on that average (86.6% against 86.3%), which is
+the same spread: the released weights stay.
 
 ## Limits
 
