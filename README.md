@@ -7,8 +7,8 @@ seconds on one CPU core.
 
 On 3,267 test files it never trained on, set beside seven other tempo finders given the same audio, it is right
 (within 4% of the labelled tempo) on **85.5%**, against 80.0% for the next best. It is clearly ahead on dance
-music, pop and rock, mixed genres and above all producers' loops, and behind on ballroom dance music and on
-older acoustic music (classical, jazz). The full table, and what it does and does not show, is under
+music, pop and rock and above all producers' loops, level with the best on GTZAN's ten genres, and behind on
+ballroom dance music and on older acoustic music (classical, jazz). The full table, and what it does and does not show, is under
 [Results](#results).
 
 Its sibling for key and scale is ASTX-KS-1.
@@ -166,7 +166,7 @@ from the start of the file, and the answer at the end is scored.
 | Test (files) | ASTX-BPM-1 | TempoCNN deepsquare | TempoCNN deeptemp | Beat This | Essentia multifeature | madmom | Essentia Percival | librosa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | GiantSteps tempo (661) | **90.9%** | 87.1% | 88.4% | 83.5% | 59.9% | 65.1% | 50.8% | 40.8% |
-| GTZAN, test fifth (198) | **71.2%** | 68.7% | 64.6% | 65.7% | 66.7% | **71.7%** | 69.7% | 56.6% |
+| GTZAN, test fifth (198) | 71.2% | 68.7% | 64.6% | 65.7% | 66.7% | **71.7%** | 69.7% | 56.6% |
 | Freesound loops (700) | **76.9%** | 70.1% | 72.1% | 51.6% | 62.0% | 54.6% | 65.7% | 51.1% |
 | Ballroom, test half (322) | 88.2% | 90.7% | 88.8% | **95.3%** | 67.4% | 83.2% | 62.4% | 52.5% |
 | ACM Mirum, test fifth (276) | **88.0%** | 81.5% | 77.2% | 84.4% | 65.2% | 81.5% | 68.8% | 55.1% |
