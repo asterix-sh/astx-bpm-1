@@ -306,8 +306,21 @@ rebuilt exactly from public data. Everything else can be fetched from its source
 - Tempo annotations were read from github.com/tempoeval/tempo_eval; the audio of Extended Ballroom, ACM Mirum and
   Hainsworth from github.com/Pliploop/AllTempo.
 
-## Licence and data
+## Training data
 
-No licence has been chosen yet: until one is, all rights are reserved. Before this is made public, decide whether
-weights trained on copyrighted previews (GiantSteps, Extended Ballroom, ACM Mirum), GTZAN, Ballroom and loops
-fetched from looperman.com may be released as they are, or whether a second set trained only on freely licensed sources should stand beside them.
+The network was trained on GiantSteps-MTG, GTZAN with Percival and Tzanetakis's tempos, the Freesound Loop
+Dataset, Ballroom (ISMIR 2004), Extended Ballroom, ACM Mirum, the Groove MIDI Dataset, Lakh MIDI songs rendered
+with soundfonts, loops from looperman.com, and private collections of producers' loops and type beats. GiantSteps
+tempo and Hainsworth were used only to test it. [Data](#data) says how much of each was used and where its tempos
+came from.
+
+None of these datasets is redistributed here: this repository holds no audio, only the code that prepared it and
+the weights it trained. Fetch each set from its own source, under its own terms.
+
+## Licence
+
+- The code (`src/`, `training/`, `benchmark/`, `CMakeLists.txt`) is under the MIT licence: [`LICENSE`](LICENSE).
+- The weights (`weights/tempo_network.bin` and `weights/tempo_network.pt`) are under Creative Commons
+  Attribution-NonCommercial 4.0 (CC BY-NC 4.0): [`weights/LICENSE`](weights/LICENSE). Use them, change them and
+  share them for any non-commercial purpose, crediting ASTX-BPM-1 by Asterix Audio. They are non-commercial
+  because some of the music they learnt from is licensed only for non-commercial use.
