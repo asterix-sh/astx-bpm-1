@@ -166,8 +166,8 @@ void PulseNetwork::score (float* scores) noexcept
 
         for (int out = 0; out < width; ++out)
         {
-            auto* made = layerOut.data() + out * delays;
-            std::fill (made, made + delays, biases[(size_t) layer][out]);
+            auto* row = layerOut.data() + out * delays;
+            std::fill (row, row + delays, biases[(size_t) layer][out]);
 
             for (int in = 0; in < maps; ++in)
             {
@@ -181,12 +181,12 @@ void PulseNetwork::score (float* scores) noexcept
                     const auto first = std::max (0, -shift), last = std::min (delays, delays - shift);
 
                     for (auto i = first; i < last; ++i)
-                        made[i] += weight * from[i + shift];
+                        row[i] += weight * from[i + shift];
                 }
             }
 
             for (int i = 0; i < delays; ++i)
-                made[i] = std::max (0.0f, made[i]);
+                row[i] = std::max (0.0f, row[i]);
         }
 
         std::swap (layerIn, layerOut);
