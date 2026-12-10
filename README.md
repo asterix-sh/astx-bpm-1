@@ -322,5 +322,5 @@ the weights it trained. Fetch each set from its own source, under its own terms.
 - The code (`src/`, `training/`, `benchmark/`, `CMakeLists.txt`) is under the MIT licence: [`LICENSE`](LICENSE).
 - The weights (`weights/tempo_network.bin` and `weights/tempo_network.pt`) are under Creative Commons
   Attribution-NonCommercial 4.0 (CC BY-NC 4.0): [`weights/LICENSE`](weights/LICENSE). Use them, change them and
-  share them for any non-commercial purpose, crediting ASTX-BPM-1 by Asterix Audio. They are non-commercial
-  because some of the music they learnt from is licensed only for non-commercial use.
+  share them for any non-commercial purpose, crediting ASTX-BPM-1 by Asterix Audio. Asterix Audio uses them in
+  its own plugins; for any other commercial use, ask.
