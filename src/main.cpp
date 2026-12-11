@@ -91,7 +91,8 @@ Audio read (const std::string& path)
     return audio;
 }
 
-// The finder's answer every `every` seconds through each file, heard from its start as it would be live.
+// The finder's answer every `every` seconds through each file, heard from its start as it would be live, and once
+// more at its end, so that a loop shorter than `every` seconds is answered too.
 template <typename Finder>
 int answers (Finder& finder, int every, int count, char** paths)
 {
@@ -116,8 +117,15 @@ int answers (Finder& finder, int every, int count, char** paths)
             for (size_t fed = 0; fed < part; fed += 1024)
                 finder.push (audio.mono.data() + done + fed, (int) std::min<size_t> (1024, part - fed));
 
-            if ((done / second) % (size_t) every == (size_t) every - 1)
-                std::cout << "  " << (done / second + 1) << " s: " << words (finder.estimate()) << std::endl;
+            const auto mark = (done / second) % (size_t) every == (size_t) every - 1;
+            const auto last = done + part == audio.mono.size();
+
+            if (mark || last)
+            {
+                char at[32];
+                std::snprintf (at, sizeof (at), mark ? "%.0f" : "%.1f", mark ? (double) (done / second + 1) : (double) audio.mono.size() / audio.sampleRate);
+                std::cout << "  " << at << " s: " << words (finder.estimate()) << std::endl;
+            }
         }
     }
 
@@ -210,6 +218,12 @@ int main (int argc, char** argv)
 
     if (mode == "--tempo" && argc > 2)
     {
+        if (! PulseNetwork (weights.data(), weights.size()).ready())
+        {
+            std::cerr << "the weights did not load: set ASTX_BPM_WEIGHTS or put them in weights/" << std::endl;
+            return 1;
+        }
+
         TempoFinder finder (weights.data(), weights.size());
         return answers (finder, 5, argc - 2, argv + 2);
     }

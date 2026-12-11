@@ -38,7 +38,7 @@ build/astx_bpm --tempo song.mp3
 ```
 
 `--check` holds the build's arithmetic to PyTorch's on a made-up input (they agree to about 0.00006).
-`--tempo` prints the tempo every five seconds as the file plays, with how sure it is from 0 to 1, and a second
+`--tempo` prints the tempo every five seconds as the file plays and once more at its end, with how sure it is from 0 to 1, and a second
 answer when twice or half the tempo is nearly as likely (see "Half or double"):
 
 ```
