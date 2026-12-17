@@ -20,6 +20,7 @@ scale is ASTX-KS-1.
 - `weights/tempo_network.bin`: the weights as the C++ reads them. `tempo_network.pt` is the same for PyTorch.
 - `training/`: the scripts that built the dataset and trained the network.
 - `benchmark/`: the scripts that ran every model on the same files.
+- `tests/cli.sh`: checks of the command line on tones it makes with ffmpeg (`tests/cli.sh build/astx_bpm`).
 
 ## Using it
 
@@ -47,6 +48,10 @@ song.mp3
   10 s: 128.00 bpm, 0.96
   15 s: 128.00 bpm, 0.96
 ```
+
+Any file that ffprobe or ffmpeg cannot read is named on stderr, the rest are still answered, and the exit status is 1.
+`--mel-features <folder> <file>...` writes each file's features to `<folder>/<name>.f32`; it writes nothing and exits 1
+if two files share a name, and exits 1 if a file cannot be read or written, leaving no part-written `.f32`.
 
 In your own program, use `TempoFinder` (`src/TempoFinder.h`): `prepare (sampleRate)`, then `push (samples, count)`
 with mono audio as it arrives, and read `estimate()`. Nothing is allocated after `prepare`. In an audio plugin,
